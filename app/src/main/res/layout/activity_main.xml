@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color01"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:id="@+id/MainLayout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@color/color03"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:id="@+id/TopLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@color/color04"
+            android:gravity="center"
+            android:minHeight="65dp"
+            android:orientation="horizontal"
+            android:padding="5dp"
+            android:weightSum="5">
+
+            <TextView
+                android:id="@+id/txMinesLeft"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@color/color06"
+                android:fontFamily="sans-serif-black"
+                android:text="@string/ctn_initial"
+                android:textAlignment="center"
+                android:textColor="@color/color02"
+                android:textSize="36sp"
+                android:typeface="normal"
+                tools:ignore="NestedWeights" />
+
+            <TextView
+                android:id="@+id/txSpaceLeft"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btStart"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/start_content"
+                android:onClick="StartClick"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                app:srcCompat="@drawable/btn_start" />
+
+            <TextView
+                android:id="@+id/txSpaceRight"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/txTimeElapsed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@color/color06"
+                android:fontFamily="sans-serif-black"
+                android:text="@string/ctn_initial"
+                android:textAlignment="center"
+                android:textColor="@color/color02"
+                android:textSize="36sp"
+                android:typeface="normal" />
+        </LinearLayout>
+
+        <!-- Substitua esta parte do seu XML: -->
+        <!-- -->
+        <com.binus.minesfield01.TwoDimensionalScrollView
+            android:id="@+id/customScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="30">
+
+            <TableLayout
+                android:id="@+id/tbL01"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+            </TableLayout>
+        </com.binus.minesfield01.TwoDimensionalScrollView>
+        <!-- -->
+        <!--
+        <HorizontalScrollView
+            android:id="@+id/HScv"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="30">
+
+            <ScrollView
+                android:id="@+id/VScv"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:fadeScrollbars="false"
+                android:fadingEdge="horizontal|vertical"
+                android:scrollbars="horizontal|vertical">
+
+                <TableLayout
+                    android:id="@+id/tbL01"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                </TableLayout>
+            </ScrollView>
+        </HorizontalScrollView>
+        -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@color/color01"
+            android:gravity="center"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:padding="5dp">
+
+            <!-- Botão de Tips à esquerda -->
+            <ImageButton
+                android:id="@+id/btnTips"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="16dp"
+                android:contentDescription="Dicas de uso"
+                android:onClick="toggleTips"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@android:drawable/ic_dialog_info" />
+
+            <!-- RadioGroup existente -->
+            <RadioGroup
+                android:id="@+id/rbGroup"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checkedButton="@id/rbOpen"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbOpen"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:drawableStart="@drawable/btn_view_g"
+                    android:drawablePadding="0dp"
+                    android:onClick="RbViewClick"
+                    android:scaleType="fitCenter" />
+
+                <RadioButton
+                    android:id="@+id/rbCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:drawableStart="@drawable/btn_found_g"
+                    android:drawablePadding="0dp"
+                    android:onClick="RbCheckClick"
+                    android:scaleType="fitCenter" />
+
+                <RadioButton
+                    android:id="@+id/rbDoubt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:drawableStart="@drawable/btn_doubt_g"
+                    android:drawablePadding="0dp"
+                    android:onClick="RbDoubtClick"
+                    android:scaleType="fitCenter" />
+
+                <RadioButton
+                    android:id="@+id/rbUncheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:drawableStart="@drawable/btn_closed_g"
+                    android:drawablePadding="0dp"
+                    android:onClick="RbClearClick"
+                    android:scaleType="fitCenter" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/AdLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="0"
+            android:background="@color/color03"
+            android:gravity="center"
+            android:minHeight="60dp"
+            android:orientation="horizontal">
+
+            <com.google.android.gms.ads.AdView
+                android:id="@+id/adView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:adSize="BANNER"
+                app:adUnitId="ca-app-pub-3674341168293027/1020071110" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

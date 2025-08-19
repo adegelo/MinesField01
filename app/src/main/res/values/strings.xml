@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Mines Field 01</string>
+    <string name="ctn_initial">000</string>
+    <string name="mine_content">Mine Button</string>
+    <string name="start_content">Start Button</string>
+    <string name="choose_level">Mines Field, choose your level</string>
+    <string name="level_easy">Level easy</string>
+    <string name="level_medium">Level medium</string>
+    <string name="level_hard">Level hard</string>
+    <string name="easy">easy</string>
+    <string name="medium">medium</string>
+    <string name="hard">hard</string>
+</resources>
