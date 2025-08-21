@@ -20,6 +20,9 @@ import android.widget.RadioButton;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
+import android.os.Vibrator;
+import android.content.Context;
+import android.os.Build;
 
 // ADICIONE estas importações no topo do arquivo MainActivity.java:
 
@@ -62,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean isTimerRunning = false;
     private boolean showTips = true; // Para controlar se mostra dicas
     private GestureDetector gestureDetector;
+    private Vibrator vibrator;
+
 
 
     public class Btn {
@@ -166,14 +171,8 @@ public class MainActivity extends AppCompatActivity {
         private void performSingleTap() {
             if (!BtnStarted || !BtnClosed || BtnFound) return;
 
-            // Feedback tátil compatível com API 19+
-            ImageButton imb = findViewById(BtnId);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                imb.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-            } else {
-                // Para versões mais antigas, usa feedback básico
-                imb.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            }
+            // Feedback tátil suave para revelar
+            performCustomHapticFeedback(HapticType.LIGHT_TAP);
 
             rbAction = "View";
             revealCell();
@@ -188,19 +187,23 @@ public class MainActivity extends AppCompatActivity {
         private void performLongPress() {
             if (!BtnStarted || !BtnClosed) return;
 
-            // Feedback tátil compatível com API 19+
-            ImageButton imb = findViewById(BtnId);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                imb.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            } else {
-                // Para versões mais antigas, usa feedback básico mais longo
-                imb.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            }
+            boolean wasMarked = BtnFound;
 
             toggleFlag();
 
-            if (showTips && getFlaggedCount() == 1) {
-                showTip("Agora você pode usar gestos! 🎉");
+            // Feedback diferente para marcar vs desmarcar
+            if (BtnFound && !wasMarked) {
+                // Marcando bandeira - vibração forte e curta
+                performCustomHapticFeedback(HapticType.FLAG_MARK);
+                if (showTips && getFlaggedCount() == 1) {
+                    showTip("Bandeira marcada! 🚩 Toque longo novamente para remover");
+                }
+            } else if (!BtnFound && wasMarked) {
+                // Desmarcando bandeira - vibração dupla suave
+                performCustomHapticFeedback(HapticType.FLAG_UNMARK);
+                if (showTips) {
+                    showTip("Bandeira removida! ✓");
+                }
             }
         }
 
@@ -637,6 +640,9 @@ public class MainActivity extends AppCompatActivity {
         AdRequest adRequest = new AdRequest.Builder().build();
         mAdView.loadAd(adRequest);
 
+        // Inicializa o vibrator
+        vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+
         Intent intent = getIntent();
         String message = intent.getStringExtra(LevelChoose.EXTRA_MESSAGE);
         Lwidth = Integer.valueOf(Objects.requireNonNull(intent.getStringExtra(LevelChoose.EXTRA_WID)));
@@ -773,6 +779,9 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("UseCompatLoadingForDrawables")
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void BombExplod(){
+        // Feedback tátil de explosão
+        performCustomHapticFeedback(HapticType.BOMB_EXPLODE);
+
         for (int l = 0;l <= (lines-1); l++) {
             for (int c = 0; c <= (columns-1); c++) {
                 Btn_X[l][c].BtnStarted = false;
@@ -789,6 +798,10 @@ public class MainActivity extends AppCompatActivity {
         cancelTimer();
         ImageButton ImgBtn = findViewById(R.id.btStart);
         ImgBtn.setImageDrawable(getDrawable(R.drawable.btn_loose));
+
+        if (showTips) {
+            showTip("💥 Boom! Tente novamente!");
+        }
     }
 
     public Boolean WinCheck(){
@@ -811,6 +824,9 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("UseCompatLoadingForDrawables")
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void Win(){
+        // Feedback tátil de vitória
+        performCustomHapticFeedback(HapticType.WIN_GAME);
+
         for (int l = 0;l <= (lines-1); l++) {
             for (int c = 0; c <= (columns-1); c++) {
                 Btn_X[l][c].BtnStarted = false;
@@ -824,6 +840,10 @@ public class MainActivity extends AppCompatActivity {
         ImgBtn.setImageDrawable(getDrawable(R.drawable.btn_won));
         setMinesLeft(0);
         cancelTimer();
+
+        if (showTips) {
+            showTip("🎉 Parabéns! Você venceu!");
+        }
     }
 
     public void setMinesLeft(int MinesP) {
@@ -1066,6 +1086,121 @@ public class MainActivity extends AppCompatActivity {
                 "👆🏻👆🏻 Toque duplo = Dúvida ❓";
 
         Toast.makeText(this, helpText, Toast.LENGTH_LONG).show();
+    }
+
+    // Enum para tipos de feedback tátil
+    private enum HapticType {
+        LIGHT_TAP,      // Revelar célula
+        FLAG_MARK,      // Marcar bandeira
+        FLAG_UNMARK,    // Desmarcar bandeira
+        BOMB_EXPLODE,   // Bomba explodiu
+        WIN_GAME        // Ganhou o jogo
+    }
+
+    // Método principal para feedback tátil customizado
+    private void performCustomHapticFeedback(HapticType type) {
+        if (vibrator == null || !vibrator.hasVibrator()) {
+            return; // Dispositivo não suporta vibração
+        }
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                // API 26+ - Vibração mais precisa
+                performModernHapticFeedback(type);
+            } else {
+                // API < 26 - Vibração tradicional
+                performLegacyHapticFeedback(type);
+            }
+        } catch (Exception e) {
+            // Fallback se der erro
+            performBasicHapticFeedback();
+        }
+    }
+
+    // Feedback para dispositivos modernos (API 26+)
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private void performModernHapticFeedback(HapticType type) {
+        android.os.VibrationEffect effect;
+
+        switch (type) {
+            case LIGHT_TAP:
+                // Toque suave para revelar
+                effect = android.os.VibrationEffect.createOneShot(30,
+                        android.os.VibrationEffect.DEFAULT_AMPLITUDE / 3);
+                break;
+
+            case FLAG_MARK:
+                // Vibração forte para marcar bandeira
+                effect = android.os.VibrationEffect.createOneShot(80,
+                        android.os.VibrationEffect.DEFAULT_AMPLITUDE);
+                break;
+
+            case FLAG_UNMARK:
+                // Vibração dupla suave para desmarcar
+                long[] pattern = {0, 40, 50, 40};
+                int[] amplitudes = {0, 100, 0, 60};
+                effect = android.os.VibrationEffect.createWaveform(pattern, amplitudes, -1);
+                break;
+
+            case BOMB_EXPLODE:
+                // Vibração longa e forte para explosão
+                effect = android.os.VibrationEffect.createOneShot(300,
+                        android.os.VibrationEffect.DEFAULT_AMPLITUDE);
+                break;
+
+            case WIN_GAME:
+                // Padrão de vitória - 3 vibrações curtas
+                long[] winPattern = {0, 100, 100, 100, 100, 100};
+                effect = android.os.VibrationEffect.createWaveform(winPattern, -1);
+                break;
+
+            default:
+                effect = android.os.VibrationEffect.createOneShot(50,
+                        android.os.VibrationEffect.DEFAULT_AMPLITUDE / 2);
+        }
+
+        vibrator.vibrate(effect);
+    }
+
+    // Feedback para dispositivos antigos (API < 26)
+    @SuppressWarnings("deprecation")
+    private void performLegacyHapticFeedback(HapticType type) {
+        switch (type) {
+            case LIGHT_TAP:
+                vibrator.vibrate(30);
+                break;
+
+            case FLAG_MARK:
+                vibrator.vibrate(80);
+                break;
+
+            case FLAG_UNMARK:
+                long[] pattern = {0, 40, 50, 40};
+                vibrator.vibrate(pattern, -1);
+                break;
+
+            case BOMB_EXPLODE:
+                vibrator.vibrate(300);
+                break;
+
+            case WIN_GAME:
+                long[] winPattern = {0, 100, 100, 100, 100, 100};
+                vibrator.vibrate(winPattern, -1);
+                break;
+
+            default:
+                vibrator.vibrate(50);
+        }
+    }
+
+    // Fallback básico se tudo mais falhar
+    private void performBasicHapticFeedback() {
+        try {
+            ImageButton anyButton = findViewById(R.id.btStart);
+            anyButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        } catch (Exception ignored) {
+            // Se nem isso funcionar, apenas ignora
+        }
     }
 
     // OPCIONAL: Salvar preferência de tips
